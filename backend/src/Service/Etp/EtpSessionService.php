@@ -141,6 +141,27 @@ final class EtpSessionService
         ];
     }
 
+    /**
+     * Résultats complets d'une séance pour le professionnel (après ou pendant la séance) :
+     * toutes les activités figées, les inscrits et toutes les tentatives, nominatives.
+     * C'est la base de ce qui serait versé au dossier patient dans Sanomoov.
+     */
+    public function results(EtpSession $s): array
+    {
+        $attempts = $this->em->getRepository(EtpAttempt::class)->findBy(['session' => $s], ['id' => 'ASC']);
+        $participants = [];
+        foreach ($s->getAppointment()->getPatientAppointments() as $pa) {
+            $participants[] = ['profileId' => $pa->getProfile()->getId(), 'name' => $this->serializer->profileName($pa->getProfile())];
+        }
+        return $this->baseView($s) + [
+            'endedAt' => EtpSerializer::date($s->getEndedAt()),
+            'startedAt' => EtpSerializer::date($s->getCreatedAt()),
+            'activities' => $s->getSnapshot(),
+            'participants' => $participants,
+            'attempts' => array_map(fn ($t) => $this->serializer->attempt($t, true), $attempts),
+        ];
+    }
+
     /** Vue du patient : uniquement l'activité active, sans correction, et ses propres réponses. */
     public function patientView(EtpSession $s, Profile $patient): array
     {

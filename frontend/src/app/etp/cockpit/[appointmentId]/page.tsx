@@ -117,6 +117,7 @@ export default function CockpitPage() {
               </div>
             </div>
             {session && <Button icon={<DesktopOutlined />} onClick={openProjection}>Écran de projection</Button>}
+            {session && <Button onClick={() => router.push(`/etp/resultats/${appointmentId}`)}>Résultats</Button>}
             <Tag color={session?.status === "live" ? "green" : undefined}>
               {!session ? "Planifiée" : session.status === "live" ? "En cours" : "Terminée"}
             </Tag>
@@ -234,7 +235,10 @@ export default function CockpitPage() {
                   {!isActive && session.status === "live" && (
                     <Card><Empty description="Activité non lancée : les participants voient seulement la visio." /></Card>
                   )}
-                  {session.status === "ended" && <Alert type="info" message="Séance terminée. Les réponses restent consultables." />}
+                  {session.status === "ended" && (
+                    <Alert type="info" message="Séance terminée. Les réponses restent consultables."
+                      action={<Button size="small" type="primary" onClick={() => router.push(`/etp/resultats/${appointmentId}`)}>Voir les résultats</Button>} />
+                  )}
                 </Space>
               )}
             </div>

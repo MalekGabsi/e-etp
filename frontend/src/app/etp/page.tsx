@@ -31,13 +31,16 @@ export default function EtpHome() {
                 </Link>
               </Col>
             </Row>
-            <h3 style={{ fontSize: 20, marginBottom: 12 }}>Prochaines séances à animer</h3>
-            <SeancesList isPro />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
+              <h3 style={{ fontSize: 20, margin: 0 }}>Prochaines séances à animer</h3>
+              <Link href="/etp/seances" style={{ fontWeight: 700 }}>Séances passées et résultats →</Link>
+            </div>
+            <SeancesList isPro filter="upcoming" limit={5} />
           </>
         ) : (
           <>
             <PageTitle title={`Bonjour ${user.firstName}`} subtitle="Vos séances d'éducation thérapeutique" />
-            <SeancesList isPro={false} />
+            <SeancesList isPro={false} filter="upcoming" emptyText="Aucune séance prévue pour le moment" />
           </>
         )
       }

@@ -86,6 +86,14 @@ final class EtpSessionController extends AbstractController
         return $this->ok($s ? $this->sessions->patientView($s, $this->profiles->getCurrentProfile()) : null);
     }
 
+    /** Résultats de la séance (professionnel animateur uniquement). */
+    #[Route('/{id}/session/results', name: 'results', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function results(Appointment $appointment): JsonResponse
+    {
+        $this->denyAccessUnlessGranted(EtpSessionVoter::ANIMATE, $appointment);
+        return $this->ok($this->sessions->results($this->session($appointment)));
+    }
+
     #[Route('/{id}/session/launch', name: 'launch', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function launch(Appointment $appointment, Request $request): JsonResponse
     {

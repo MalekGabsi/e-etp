@@ -92,6 +92,7 @@ frontend/src/
 | GET | /api/etp/appointments/{id}/video-room | animateur ou participant |
 | POST | /api/etp/appointments/{id}/session | animateur |
 | GET | /api/etp/appointments/{id}/session | animateur (vue complète) ou participant (vue patient) |
+| GET | /api/etp/appointments/{id}/session/results | animateur (toutes les réponses de la séance) |
 | POST | …/session/launch, /stop, /share, /end | animateur |
 | POST | …/session/answers | participant |
 

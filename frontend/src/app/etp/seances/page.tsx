@@ -22,7 +22,10 @@ export default function SeancesPage() {
               subtitle="Rendez-vous e-ETP collectifs en visio (agenda Sanomoov)"
               extra={isPro && <Button type="primary" icon={<PlusOutlined />} onClick={() => setOpen(true)}>Nouvelle séance</Button>}
             />
-            <SeancesList isPro={isPro} refreshKey={refreshKey} />
+            <h3 style={{ fontSize: 20, marginBottom: 12 }}>À venir et en cours</h3>
+            <SeancesList isPro={isPro} refreshKey={refreshKey} filter="upcoming" />
+            <h3 style={{ fontSize: 20, margin: "32px 0 12px" }}>Séances passées</h3>
+            <SeancesList isPro={isPro} refreshKey={refreshKey} filter="past" />
             {isPro && <NewSeanceModal open={open} onClose={() => setOpen(false)} onCreated={() => setRefreshKey((k) => k + 1)} />}
           </>
         );
