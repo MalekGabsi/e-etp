@@ -1,0 +1,82 @@
+# Lance TOUTE l'application : docker compose up --build   puis http://localhost:3000
+# (pour ne lancer que la base et Mercure : docker compose up -d mariadb mercure phpmyadmin)
+services:
+  mariadb:
+    image: mariadb:10.11
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: etp
+      MARIADB_USER: etp
+      MARIADB_PASSWORD: etp
+    ports:
+      - "3307:3306"
+    volumes:
+      - etp_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mercure:
+    image: dunglas/mercure
+    environment:
+      SERVER_NAME: ':80'
+      MERCURE_PUBLISHER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      MERCURE_SUBSCRIBER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      MERCURE_EXTRA_DIRECTIVES: |
+        cors_origins http://localhost:3000
+        anonymous
+    command: /usr/bin/caddy run --config /etc/caddy/dev.Caddyfile
+    ports:
+      - "3001:80"
+
+  backend:
+    build: ./docker/php
+    user: "${UID:-1000}:${GID:-1000}"
+    volumes:
+      - ./backend:/app
+    environment:
+      # Ces variables remplacent celles des fichiers .env / .env.local
+      APP_ENV: dev
+      DATABASE_URL: "mysql://etp:etp@mariadb:3306/etp?serverVersion=10.11.2-MariaDB&charset=utf8mb4"
+      MERCURE_URL: http://mercure/.well-known/mercure
+      MERCURE_PUBLIC_URL: http://localhost:3001/.well-known/mercure
+      MERCURE_JWT_SECRET: '!ChangeThisMercureHubJWTSecretKey!'
+      CORS_ALLOW_ORIGIN: '^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$$'
+      JITSI_DOMAIN: meet.jit.si
+    ports:
+      - "8000:8000"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      mercure:
+        condition: service_started
+
+  frontend:
+    image: node:22
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    environment:
+      HOME: /tmp
+      NEXT_API_URL: http://localhost:8000
+      NEXT_MERCURE_URL: http://localhost:3001/.well-known/mercure
+      WATCHPACK_POLLING: "true"
+    command: sh -c "npm install && npm run dev -- -H 0.0.0.0 -p 3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  phpmyadmin:
+    image: phpmyadmin
+    environment:
+      PMA_HOST: mariadb
+    ports:
+      - "8081:80"
+
+volumes:
+  etp_db:

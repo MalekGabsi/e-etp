@@ -1,0 +1,20 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    # Contrat d'intégration (§ 4.3) : implémentations SIMULÉES pendant le PTUT.
+    # À l'intégration, Sanomoov remplace ces 4 lignes par ses propres implémentations.
+    App\Service\Etp\Contract\CurrentProfileProvider: '@App\SanomoovMock\Service\MockCurrentProfileProvider'
+    App\Service\Etp\Contract\VideoRoomProvider: '@App\SanomoovMock\Service\MockVideoRoomProvider'
+    App\Service\Etp\Contract\NotificationGateway: '@App\SanomoovMock\Service\MockNotificationGateway'
+    App\Service\Etp\Contract\RealtimePublisher: '@App\SanomoovMock\Service\MercureRealtimePublisher'

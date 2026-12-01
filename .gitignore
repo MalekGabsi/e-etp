@@ -1,0 +1,7 @@
+backend/.env.local
+backend/config/jwt/*.pem
+backend/var/
+backend/vendor/
+frontend/.env.local
+frontend/.next/
+frontend/node_modules/

@@ -1,0 +1,10 @@
+# SIMULATION Sanomoov — à supprimer à l'intégration.
+sanomoov_mock_controllers:
+    resource:
+        path: ../../src/SanomoovMock/Controller/
+        namespace: App\SanomoovMock\Controller
+    type: attribute
+
+api_login:
+    path: /api/login
+    methods: [POST]
